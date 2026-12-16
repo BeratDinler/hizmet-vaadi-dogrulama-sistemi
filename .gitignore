@@ -1,0 +1,79 @@
+# ==== Rapor ve belgeler ====
+*.docx
+*.doc
+*.pdf
+*.pptx
+~$*
+
+# ==== Yerel notlar ====
+CALISTIRMA_KOMUTLARI.md
+GEREKLI_BUYUK_DOSYALAR_NOTU.md
+docs/FINAL_PROJE_AKISI.md
+requirements-minimal.txt
+
+# ==== Ham yorum verisi ve yorum metni iceren turetilmis ciktilar ====
+# Misafir yorumlari platform verisidir; depoda yayimlanmaz.
+data/girdi/*.csv
+data/girdi/2500-duygu-etiketli.xlsx
+data/girdi/*yorum*.xlsx
+data/girdi/*duygu*.xlsx
+outputs/calisma/
+outputs/final/
+web_sunum/data.json
+# Vaat katalogu (aktif_somut_vaatler_final.xlsx) API icin gerekli; yorum metni icermez -> takip edilir.
+!data/girdi/aktif_somut_vaatler_final.xlsx
+
+# ==== Model agirliklari / checkpoint'ler ====
+outputs/models/
+**/checkpoint-*/
+**/checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+
+# ==== Sanal ortamlar ====
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+
+# ==== Gizli anahtarlar / yerel ayarlar ====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/
+CLAUDE.md
+AGENTS.md
+.cursor/
+
+# ==== Python / test / editor artiklari ====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==== Node / derleme ciktilari ====
+node_modules/
+build/
+dist/
+
+# ==== Hugging Face / log ====
+.cache/
+wandb/
+runs/
+*.log

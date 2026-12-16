@@ -1,0 +1,22 @@
+{
+  "preprocess_mode": "clean_like_dataset",
+  "model_name": "dbmdz/bert-base-turkish-cased",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "accuracy": 0.856,
+  "precision_macro": 0.8213620294017833,
+  "recall_macro": 0.8257882588624684,
+  "f1_macro": 0.8228771397251032,
+  "precision_weighted": 0.8531381470268958,
+  "recall_weighted": 0.856,
+  "f1_weighted": 0.8540601231132473,
+  "dataset_summary": {
+    "dataset_path": "data/girdi/2500-duygu-etiketli.xlsx",
+    "row_count": 2499,
+    "label_counts": {
+      "Pozitif": 1332,
+      "Negatif": 646,
+      "Nötr": 521
+    },
+    "preprocess_mode": "clean_like_dataset"
+  }
+}

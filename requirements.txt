@@ -1,0 +1,27 @@
+# Hizmet Vaadi Doğrulama Sistemi - canlı API + eğitim + test bağımlılıkları
+# Kurulum:  pip install -r requirements.txt
+#
+# GPU (CUDA 12.4) icin torch'u ONCE ayri kurun, sonra bu dosyayi kurun:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+# (Orijinal egitim ortami: requirements-berturk.txt)
+
+# --- API ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+requests>=2.31
+
+# --- Model / cikarim / egitim ---
+torch>=2.3
+transformers>=4.44
+accelerate>=0.30          # transformers Trainer icin gerekli
+scikit-learn>=1.4         # stratified split, metrikler, sinif agirliklari
+numpy>=1.26
+
+# --- Veri ---
+pandas>=2.2
+openpyxl>=3.1             # .xlsx vaat katalogu ve egitim verisi
+
+# --- Test ---
+pytest>=8.0
+httpx>=0.27               # fastapi.testclient icin

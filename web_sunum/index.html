@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hizmet Vaadi Doğrulama Sistemi - Sonuç Panosu</title>
+  <style>
+    :root {
+      --bg: #eef3f2;
+      --panel: #ffffff;
+      --panel-2: #f7faf8;
+      --text: #1e2a2f;
+      --muted: #63706f;
+      --line: #cfd9d4;
+      --accent: #0f766e;
+      --accent-2: #b7791f;
+      --head: #e4efeb;
+      --good: #067647;
+      --bad: #b42318;
+      --mid: #946200;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        linear-gradient(135deg, rgba(15,118,110,0.10), rgba(183,121,31,0.10)),
+        var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(90deg, #0f766e, #17505a);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 28px 16px;
+      color: white;
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: 0; }
+    .subtitle { color: rgba(255,255,255,0.78); margin-top: 4px; }
+    main { padding: 18px 28px 36px; }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 310px) minmax(160px, 210px) minmax(180px, 230px) 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 5px; }
+    select, input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      min-height: 38px;
+      padding: 0 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi span { display: block; color: var(--muted); font-size: 12px; }
+    .kpi strong { display: block; font-size: 23px; margin-top: 4px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: #e6e9ef;
+      color: #243041;
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+    .tab.active { background: var(--accent); color: white; }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 980px;
+      background: white;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--head);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 12px;
+    }
+    tr:hover td { background: #f6f8fb; }
+    .table-wrap {
+      max-height: 430px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .good { color: var(--good); background: #ecfdf3; }
+    .bad { color: var(--bad); background: #fef3f2; }
+    .mid { color: var(--mid); background: #fffaeb; }
+    .detail-box {
+      min-height: 420px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+    }
+    .detail-title {
+      font-weight: 800;
+      margin-bottom: 9px;
+    }
+    .detail-row { margin-bottom: 11px; }
+    .detail-row span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .bars {
+      display: grid;
+      gap: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 50px;
+      gap: 8px;
+      align-items: center;
+    }
+    .bar-track {
+      height: 12px;
+      background: #e6e9ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .category-card {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 9px;
+    }
+    .category-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+    .category-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .category-stats span {
+      display: block;
+      color: var(--muted);
+    }
+    .stacked {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e6e9ef;
+    }
+    .stack-good { background: var(--good); }
+    .stack-bad { background: var(--bad); }
+    .stack-mid { background: var(--mid); }
+    .muted { color: var(--muted); }
+    .empty { padding: 18px; color: var(--muted); }
+    .mode-hint {
+      display: inline-block;
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+    @media (max-width: 1100px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hizmet Vaadi Doğrulama Sistemi</h1>
+    <div class="subtitle">LLM destekli vaat eslestirme ve BERTurk duygu analizi sonuc ekrani</div>
+  </header>
+
+  <main>
+    <div class="filters panel">
+      <div>
+        <label for="hotelFilter">Otel</label>
+        <select id="hotelFilter"></select>
+      </div>
+      <div>
+        <label for="decisionFilter">Karar</label>
+        <select id="decisionFilter">
+          <option value="">Tum kararlar</option>
+          <option value="UYUMLU">UYUMLU</option>
+          <option value="UYUMSUZ">UYUMSUZ</option>
+          <option value="BELIRSIZ">BELIRSIZ</option>
+        </select>
+      </div>
+      <div>
+        <label for="categoryMode">Kategori modu</label>
+        <select id="categoryMode">
+          <option value="genel_kategori">Genel kategori</option>
+          <option value="ozel_final_vaat">Ozel/final vaat</option>
+        </select>
+      </div>
+      <div>
+        <label for="searchBox">Arama</label>
+        <input id="searchBox" placeholder="yorum, vaat, kategori veya id ara">
+      </div>
+      <button id="clearButton" type="button">Temizle</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Ham yorum</span><strong id="kpiComments">0</strong></div>
+      <div class="kpi"><span>Parca</span><strong id="kpiSegments">0</strong></div>
+      <div class="kpi"><span>Eslesen parca</span><strong id="kpiMatched">0</strong></div>
+      <div class="kpi"><span>Uyumlu</span><strong id="kpiPositive">0</strong></div>
+      <div class="kpi"><span>Uyumsuz</span><strong id="kpiNegative">0</strong></div>
+    </div>
+
+    <div class="top-grid">
+      <section class="panel">
+        <h2>Karar Dagilimi</h2>
+        <div id="bars" class="bars"></div>
+      </section>
+      <section class="panel">
+        <h2>Kategori Bazli Sonuc <span id="categoryModeHint" class="mode-hint"></span></h2>
+        <div id="categorySummary" class="category-grid"></div>
+        <div class="muted" style="margin-top:8px;">Genel kategori modu GEN dahil daha guvenli ust seviye bakis verir. Ozel/final vaat modu daha ayrintili ama daha hassastir.</div>
+      </section>
+    </div>
+
+    <div class="top-grid" style="margin-top:16px;">
+      <section class="panel">
+        <h2>Secili Satir Detayi</h2>
+        <div id="detail" class="detail-box muted">Tablodan bir satir sec.</div>
+      </section>
+      <section class="panel">
+        <h2>Secili Otel Notu</h2>
+        <div id="hotelNote" class="detail-box muted">Otel secilince kategori dagilimi ve ozet burada okunabilir.</div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="tabs">
+        <button class="tab active" data-tab="presentation" type="button">Sunum Ornekleri</button>
+        <button class="tab" data-tab="matches" type="button">Eslesmeler</button>
+        <button class="tab" data-tab="promises" type="button">Vaat Ozeti</button>
+        <button class="tab" data-tab="categories" type="button">Kategori Ozeti</button>
+        <button class="tab" data-tab="hotels" type="button">Otel Ozeti</button>
+        <button class="tab" data-tab="manual" type="button">Manuel Kontrol</button>
+      </div>
+      <div id="tableArea" class="table-wrap"></div>
+      <div class="muted" style="margin-top:8px;">Performans icin her sekmede ilk 150 satir gosterilir. Filtreler tum veri uzerinde calisir.</div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      data: null,
+      tab: "presentation",
+      selectedRow: null,
+    };
+
+    const columns = {
+      presentation: [
+        ["otel_adi", "Otel"],
+        ["global_yorum_id", "Yorum ID"],
+        ["parca_id", "Parca"],
+        ["parca_metni", "Yorum parcasi"],
+        ["vaat_id", "Vaat"],
+        ["vaat_metni", "Vaat metni"],
+        ["duygu", "Duygu"],
+        ["karar", "Karar"],
+        ["secim_notu", "Not"],
+      ],
+      matches: [
+        ["otel_adi", "Otel"],
+        ["global_yorum_id", "Yorum ID"],
+        ["parca_id", "Parca"],
+        ["parca_metni", "Yorum parcasi"],
+        ["vaat_id", "Vaat"],
+        ["vaat_metni", "Vaat metni"],
+        ["duygu", "Duygu"],
+        ["karar", "Karar"],
+      ],
+      promises: [
+        ["otel_adi", "Otel"],
+        ["vaat_id", "Vaat"],
+        ["vaat_metni", "Vaat metni"],
+        ["kategori", "Kategori"],
+        ["seviye", "Seviye"],
+        ["UYUMLU", "Uyumlu"],
+        ["UYUMSUZ", "Uyumsuz"],
+        ["BELIRSIZ", "Belirsiz"],
+        ["toplam_eslesme", "Toplam"],
+      ],
+      categories: [
+        ["ozet_turu", "Ozet turu"],
+        ["otel_adi", "Otel"],
+        ["kategori", "Kategori"],
+        ["aktif_vaat_sayisi", "Aktif vaat"],
+        ["eslesen_farkli_vaat_sayisi", "Eslesen vaat"],
+        ["UYUMLU", "Uyumlu"],
+        ["UYUMSUZ", "Uyumsuz"],
+        ["BELIRSIZ", "Belirsiz"],
+        ["toplam_eslesme", "Toplam"],
+        ["uyum_orani_yuzde", "Uyum %"],
+      ],
+      hotels: [
+        ["otel_adi", "Otel"],
+        ["ham_yorum_sayisi", "Ham yorum"],
+        ["parca_sayisi", "Parca"],
+        ["eslesen_parca_sayisi", "Eslesen parca"],
+        ["vaat_eslesme_satiri", "Vaat eslesme"],
+        ["katalog_vaat_sayisi", "Vaat sayisi"],
+        ["UYUMLU", "Uyumlu"],
+        ["UYUMSUZ", "Uyumsuz"],
+        ["BELIRSIZ", "Belirsiz"],
+      ],
+      manual: [
+        ["otel_adi", "Otel"],
+        ["global_yorum_id", "Yorum ID"],
+        ["parca_id", "Parca"],
+        ["parca_metni", "Yorum parcasi"],
+        ["vaat_id", "Vaat"],
+        ["vaat_metni", "Vaat metni"],
+        ["duygu", "Duygu"],
+        ["karar", "Karar"],
+      ],
+    };
+
+    const tabDataKey = {
+      presentation: "sunumOrnekleri",
+      matches: "eslesmeler",
+      promises: "vaatOzet",
+      categories: "kategoriOzet",
+      hotels: "otelOzet",
+      manual: "manuel",
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function normalizeText(value) {
+      return String(value ?? "").toLocaleLowerCase("tr-TR");
+    }
+
+    function numberValue(row, key) {
+      const value = Number(row[key]);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function decisionBadge(value) {
+      const text = escapeHtml(value);
+      if (value === "UYUMLU") return `<span class="badge good">${text}</span>`;
+      if (value === "UYUMSUZ") return `<span class="badge bad">${text}</span>`;
+      if (value === "BELIRSIZ") return `<span class="badge mid">${text}</span>`;
+      return text;
+    }
+
+    function getFilters() {
+      return {
+        hotel: document.getElementById("hotelFilter").value,
+        decision: document.getElementById("decisionFilter").value,
+        categoryMode: document.getElementById("categoryMode").value,
+        query: normalizeText(document.getElementById("searchBox").value.trim()),
+      };
+    }
+
+    // Secilen filtrelere gore listeyi daraltir.
+    function filterRows(rows, includeDecision = false) {
+      const filters = getFilters();
+      return rows.filter((row) => {
+        if (filters.hotel && row.otel_adi !== filters.hotel) return false;
+        if (includeDecision && filters.decision && row.karar !== filters.decision) return false;
+        if (row.ozet_turu && row.ozet_turu !== filters.categoryMode) return false;
+        if (!filters.query) return true;
+        return normalizeText(Object.values(row).join(" ")).includes(filters.query);
+      });
+    }
+
+    function renderKpis() {
+      const hotelRows = filterRows(state.data.otelOzet, false);
+      document.getElementById("kpiComments").textContent = hotelRows.reduce((s, r) => s + numberValue(r, "ham_yorum_sayisi"), 0);
+      document.getElementById("kpiSegments").textContent = hotelRows.reduce((s, r) => s + numberValue(r, "parca_sayisi"), 0);
+      document.getElementById("kpiMatched").textContent = hotelRows.reduce((s, r) => s + numberValue(r, "eslesen_parca_sayisi"), 0);
+      document.getElementById("kpiPositive").textContent = hotelRows.reduce((s, r) => s + numberValue(r, "UYUMLU"), 0);
+      document.getElementById("kpiNegative").textContent = hotelRows.reduce((s, r) => s + numberValue(r, "UYUMSUZ"), 0);
+    }
+
+    function renderBars() {
+      const rows = filterRows(state.data.otelOzet, false);
+      const totals = {
+        UYUMLU: rows.reduce((s, r) => s + numberValue(r, "UYUMLU"), 0),
+        UYUMSUZ: rows.reduce((s, r) => s + numberValue(r, "UYUMSUZ"), 0),
+        BELIRSIZ: rows.reduce((s, r) => s + numberValue(r, "BELIRSIZ"), 0),
+      };
+      const max = Math.max(1, totals.UYUMLU, totals.UYUMSUZ, totals.BELIRSIZ);
+      document.getElementById("bars").innerHTML = Object.entries(totals).map(([key, value]) => {
+        const pct = Math.round((value / max) * 100);
+        return `
+          <div class="bar-row">
+            <strong>${escapeHtml(key)}</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span>${value}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCategorySummary() {
+      const rows = filterRows(state.data.kategoriOzet, false);
+      const selectedHotel = document.getElementById("hotelFilter").value;
+      const mode = document.getElementById("categoryMode").value;
+      document.getElementById("categoryModeHint").textContent =
+        mode === "genel_kategori" ? "GEN dahil" : "sadece final/ozel vaat";
+      const target = document.getElementById("categorySummary");
+      if (!rows.length) {
+        target.innerHTML = '<div class="empty">Kategori sonucu yok.</div>';
+        return;
+      }
+
+      target.innerHTML = rows.map((row) => {
+        const uyumlu = numberValue(row, "UYUMLU");
+        const uyumsuz = numberValue(row, "UYUMSUZ");
+        const belirsiz = numberValue(row, "BELIRSIZ");
+        const toplam = Math.max(1, numberValue(row, "toplam_eslesme"));
+        const goodPct = Math.round((uyumlu / toplam) * 100);
+        const badPct = Math.round((uyumsuz / toplam) * 100);
+        const midPct = Math.max(0, 100 - goodPct - badPct);
+        return `
+          <div class="category-card">
+            <h3>${escapeHtml(row.kategori)}</h3>
+            <div class="category-stats">
+              <div><span>Uyumlu</span><strong>${uyumlu}</strong></div>
+              <div><span>Uyumsuz</span><strong>${uyumsuz}</strong></div>
+              <div><span>Belirsiz</span><strong>${belirsiz}</strong></div>
+              <div><span>Uyum %</span><strong>${escapeHtml(row.uyum_orani_yuzde)}</strong></div>
+            </div>
+            <div class="stacked">
+              <div class="stack-good" style="width:${goodPct}%"></div>
+              <div class="stack-bad" style="width:${badPct}%"></div>
+              <div class="stack-mid" style="width:${midPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const note = document.getElementById("hotelNote");
+      if (!selectedHotel) {
+        note.className = "detail-box muted";
+        note.innerHTML = "Tum oteller secili. Daha net kategori okumasi icin tek bir otel sec.";
+        return;
+      }
+      const totalMatch = rows.reduce((s, row) => s + numberValue(row, "toplam_eslesme"), 0);
+      const totalBad = rows.reduce((s, row) => s + numberValue(row, "UYUMSUZ"), 0);
+      const strongest = [...rows].sort((a, b) => numberValue(b, "toplam_eslesme") - numberValue(a, "toplam_eslesme"))[0];
+      note.className = "detail-box";
+      note.innerHTML = `
+        <div class="detail-title">${escapeHtml(selectedHotel)}</div>
+        <div class="detail-row"><span>Final hesaba katilan kategori eslesmesi</span>${totalMatch}</div>
+        <div class="detail-row"><span>Uyumsuz sinyal sayisi</span>${totalBad}</div>
+        <div class="detail-row"><span>En cok yorum gelen kategori</span>${escapeHtml(strongest?.kategori || "")} (${escapeHtml(strongest?.toplam_eslesme || 0)} eslesme)</div>
+        <div class="detail-row"><span>Mod</span>${mode === "genel_kategori" ? "GEN dahil genel kategori gorunumu" : "Sadece final hesaba katilan ozel vaat gorunumu"}</div>
+        <div class="detail-row"><span>Not</span>Genel mod daha guvenli ust seviye okuma verir; ozel/final mod daha ayrintili ama eslesme hatalarina daha hassastir.</div>
+      `;
+    }
+
+    function renderTable() {
+      const key = tabDataKey[state.tab];
+      const includeDecision = state.tab === "matches" || state.tab === "manual";
+      const rows = filterRows(state.data[key], includeDecision);
+      const visibleRows = rows.slice(0, 150);
+      const tableColumns = columns[state.tab];
+
+      if (!visibleRows.length) {
+        document.getElementById("tableArea").innerHTML = '<div class="empty">Gosterilecek veri yok.</div>';
+        return;
+      }
+
+      const head = tableColumns.map(([, label]) => `<th>${escapeHtml(label)}</th>`).join("");
+      const body = visibleRows.map((row, index) => {
+        const cells = tableColumns.map(([field]) => {
+          const value = row[field];
+          return `<td>${field === "karar" ? decisionBadge(value) : escapeHtml(value)}</td>`;
+        }).join("");
+        return `<tr data-index="${index}">${cells}</tr>`;
+      }).join("");
+
+      document.getElementById("tableArea").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      document.querySelectorAll("#tableArea tbody tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const index = Number(tr.dataset.index);
+          state.selectedRow = visibleRows[index];
+          renderDetail();
+        });
+      });
+    }
+
+    function renderDetail() {
+      const row = state.selectedRow;
+      const el = document.getElementById("detail");
+      if (!row) {
+        el.className = "detail-box muted";
+        el.textContent = "Tablodan bir satir sec.";
+        return;
+      }
+      el.className = "detail-box";
+      el.innerHTML = `
+        <div class="detail-title">${escapeHtml(row.otel_adi || "Secili kayit")}</div>
+        <div class="detail-row"><span>Yorum ID / Parca ID</span>${escapeHtml(row.global_yorum_id)} / ${escapeHtml(row.parca_id)}</div>
+        <div class="detail-row"><span>Yorum parcasi</span>${escapeHtml(row.parca_metni)}</div>
+        <div class="detail-row"><span>Eslesen vaat</span>${escapeHtml(row.vaat_id)} - ${escapeHtml(row.vaat_metni)}</div>
+        <div class="detail-row"><span>Duygu ve karar</span>${escapeHtml(row.duygu)} / ${decisionBadge(row.karar)}</div>
+        <div class="detail-row"><span>Tam yorum</span>${escapeHtml(row.yorum_metni)}</div>
+      `;
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderBars();
+      renderCategorySummary();
+      renderTable();
+    }
+
+    function setupControls() {
+      const hotels = [...new Set(state.data.otelOzet.map((row) => row.otel_adi))].sort();
+      document.getElementById("hotelFilter").innerHTML =
+        '<option value="">Tum oteller</option>' +
+        hotels.map((hotel) => `<option value="${escapeHtml(hotel)}">${escapeHtml(hotel)}</option>`).join("");
+
+      document.getElementById("hotelFilter").addEventListener("change", renderAll);
+      document.getElementById("decisionFilter").addEventListener("change", renderAll);
+      document.getElementById("categoryMode").addEventListener("change", renderAll);
+      document.getElementById("searchBox").addEventListener("input", renderAll);
+      document.getElementById("clearButton").addEventListener("click", () => {
+        document.getElementById("hotelFilter").value = "";
+        document.getElementById("decisionFilter").value = "";
+        document.getElementById("categoryMode").value = "genel_kategori";
+        document.getElementById("searchBox").value = "";
+        renderAll();
+      });
+
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.tab = button.dataset.tab;
+          document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          state.selectedRow = null;
+          renderDetail();
+          renderTable();
+        });
+      });
+    }
+
+    fetch("data.json")
+      .then((response) => response.json())
+      .then((data) => {
+        state.data = data;
+        setupControls();
+        renderAll();
+      })
+      .catch((error) => {
+        document.body.innerHTML = `<main><div class="panel">Veri yuklenemedi: ${escapeHtml(error.message)}</div></main>`;
+      });
+  </script>
+</body>
+</html>

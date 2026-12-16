@@ -1,0 +1,18 @@
+--index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+torchaudio==2.6.0+cu124
+
+--extra-index-url https://pypi.org/simple
+pandas
+scikit-learn
+openpyxl
+transformers
+accelerate
+datasets
+evaluate
+safetensors
+sentence-transformers
+matplotlib
+seaborn
+tqdm

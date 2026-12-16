@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hizmet Vaadi Doğrulama Sistemi</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --border: #e4e7ec;
+    --accent: #2f5bea; --accent-ink: #ffffff;
+    --ok: #157f3d; --ok-bg: #e7f6ec; --bad: #b42318; --bad-bg: #fdecea;
+    --mid: #8a5a00; --mid-bg: #fff4dc; --none: #475467; --none-bg: #eef0f3;
+    --code-bg: #f2f4f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1a1f27; --text: #e6e9ef; --muted: #98a2b3; --border: #2b323d;
+      --accent: #6d8cff; --accent-ink: #0d1018;
+      --ok: #5fd48a; --ok-bg: #173323; --bad: #ff8a80; --bad-bg: #3a1c1a;
+      --mid: #f3c25a; --mid-bg: #352a12; --none: #b4bcc8; --none-bg: #252b34;
+      --code-bg: #222833;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  .status { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
+  .chip.ok { color: var(--ok); border-color: currentColor; }
+  .chip.bad { color: var(--bad); border-color: currentColor; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-top: 18px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
+                     border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  textarea { min-height: 130px; resize: vertical; }
+  .row { display: grid; gap: 14px; }
+  .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+           background: var(--panel); color: var(--text); padding: 6px 12px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+                   font-weight: 600; padding: 10px 20px; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent);
+             border-radius: 50%; animation: spin .8s linear infinite; display: none; }
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hint { color: var(--muted); font-size: 13px; }
+  .error { color: var(--bad); background: var(--bad-bg); border-radius: 8px; padding: 10px 12px; margin-top: 14px; display: none; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .warn { margin-top: 12px; font-size: 13px; color: var(--mid); background: var(--mid-bg); border-radius: 8px; padding: 8px 12px; }
+  .seg { border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+  .seg.UYUMLU { border-left-color: var(--ok); } .seg.UYUMSUZ { border-left-color: var(--bad); }
+  .seg.BELIRSIZ { border-left-color: var(--mid); } .seg.ESLESME_YOK, .seg.DUYGU_YOK { border-left-color: var(--border); }
+  .seg-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .seg-text { margin: 0; }
+  .seg-text .n { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .badge { white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 3px 10px; border-radius: 999px; }
+  .badge.UYUMLU { color: var(--ok); background: var(--ok-bg); } .badge.UYUMSUZ { color: var(--bad); background: var(--bad-bg); }
+  .badge.BELIRSIZ { color: var(--mid); background: var(--mid-bg); }
+  .badge.ESLESME_YOK, .badge.DUYGU_YOK { color: var(--none); background: var(--none-bg); }
+  .promises { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .promises li { font-size: 14px; }
+  code { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .halu { color: var(--bad); }
+  details { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  details pre { white-space: pre-wrap; word-break: break-all; background: var(--code-bg); padding: 8px; border-radius: 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Hizmet Vaadi Doğrulama Sistemi</h1>
+      <p class="sub">Yorumu parçalara ayırır → yerel LLM ile otelin vaat kataloğuna eşler → BERTurk ile duygu ve uyum kararı verir.</p>
+    </div>
+    <div class="status" id="status"><span class="chip">Durum kontrol ediliyor…</span></div>
+  </header>
+
+  <section class="panel">
+    <div class="row">
+      <div>
+        <label for="hotel">Otel</label>
+        <select id="hotel"><option>Yükleniyor…</option></select>
+      </div>
+      <div>
+        <label for="review">Misafir yorumu (Türkçe)</label>
+        <textarea id="review" placeholder="Bir otel yorumu yazın veya aşağıdan örnek seçin…"></textarea>
+        <div class="examples" id="examples"></div>
+      </div>
+    </div>
+    <div class="actions" id="actions">
+      <button class="primary" id="run">Analiz Et</button>
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="hint" id="hint">Her parça için ayrı LLM çağrısı yapılır; ilk istek modeli yüklediği için daha uzun sürebilir.</span>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </section>
+
+  <section class="panel" id="result" hidden>
+    <div class="summary" id="summary"></div>
+    <div id="warnings"></div>
+    <div id="segments"></div>
+  </section>
+
+  <footer>Prototip karar destek sistemidir; LLM eşleştirmeleri ve duygu tahminleri hatalı olabilir.</footer>
+</div>
+
+<script>
+const ORNEKLER = [
+  { ad: "Karışık deneyim", metin: "Yemekler çok lezzetliydi ve açık büfe çeşitliydi. Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı. Animasyon ekibi akşam gösterileriyle harikaydı." },
+  { ad: "Olumsuz", metin: "Odamız temiz değildi ve klima çalışmıyordu. Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi. Barda içecek servisi çok yavaştı." },
+  { ad: "Aile / çocuk", metin: "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi. Plaj temizdi ve deniz pırıl pırıldı. Akşam restoranında rezervasyon bulmak zordu." }
+];
+const ETIKET = { UYUMLU: "UYUMLU", UYUMSUZ: "UYUMSUZ", BELIRSIZ: "BELİRSİZ", ESLESME_YOK: "EŞLEŞME YOK", DUYGU_YOK: "DUYGU YOK" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function chip(text, cls) { return `<span class="chip ${cls || ""}">${esc(text)}</span>`; }
+
+async function loadHealth() {
+  try {
+    const h = await (await fetch("/api/health")).json();
+    const o = h.ollama, b = h.berturk;
+    $("status").innerHTML =
+      chip(o.ulasilabilir && o.model_mevcut ? `LLM: ${o.model}` : "LLM: ulaşılamıyor", o.ulasilabilir && o.model_mevcut ? "ok" : "bad") +
+      chip(b.yuklu ? `BERTurk: ${b.cihaz.toUpperCase()}` : "BERTurk: yüklü değil", b.yuklu ? "ok" : "bad");
+  } catch { $("status").innerHTML = chip("API'ye ulaşılamıyor", "bad"); }
+}
+
+async function loadHotels() {
+  try {
+    const d = await (await fetch("/api/hotels")).json();
+    $("hotel").innerHTML = d.oteller.map((o) =>
+      `<option value="${esc(o.hotel_id)}">${esc(o.otel_adi)} (${o.vaat_sayisi} vaat)</option>`).join("");
+  } catch { $("hotel").innerHTML = "<option>Oteller yüklenemedi</option>"; }
+}
+
+function renderExamples() {
+  $("examples").innerHTML = ORNEKLER.map((o, i) => `<button type="button" data-i="${i}">Örnek: ${esc(o.ad)}</button>`).join("");
+  $("examples").addEventListener("click", (e) => {
+    const i = e.target.dataset.i; if (i !== undefined) $("review").value = ORNEKLER[i].metin;
+  });
+}
+
+function stat(v, label) { return `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`; }
+
+function render(r) {
+  const k = r.karar_ozeti;
+  $("summary").innerHTML =
+    stat(r.parca_sayisi, "parça") + stat(r.vaat_eslesme_sayisi, "vaat eşleşmesi") +
+    stat(k.UYUMLU || 0, "uyumlu") + stat(k.UYUMSUZ || 0, "uyumsuz") + stat(k.BELIRSIZ || 0, "belirsiz") +
+    stat(r.halusinasyon_kod_sayisi, "filtrelenen kod") + stat(`${r.sure_sn.toplam.toFixed(2)} sn`, "toplam süre");
+  $("warnings").innerHTML = r.uyarilar.map((w) => `<div class="warn">${esc(w)}</div>`).join("");
+  $("segments").innerHTML = r.segmentler.map((s) => {
+    const vaatler = s.eslesen_vaatler.length
+      ? `<ul class="promises">${s.eslesen_vaatler.map((v) =>
+          `<li><code>${esc(v.vaat_id)}</code> <small>[${esc(v.seviye)} · ${esc(v.kategori)}]</small> ${esc(v.vaat_metni)}</li>`).join("")}</ul>`
+      : "";
+    const guven = s.duygu_guven != null ? `Güven: <b>${(s.duygu_guven * 100).toFixed(1)}%</b>` : "";
+    const duygu = s.duygu ? `Duygu: <b>${esc(s.duygu)}</b>` : "";
+    const halu = s.katalog_disi_kodlar.length
+      ? `<span class="halu">Katalog dışı (filtrelendi): ${s.katalog_disi_kodlar.map((c) => `<code>${esc(c)}</code>`).join(" ")}</span>` : "";
+    return `<article class="seg ${esc(s.karar)}">
+      <div class="seg-head">
+        <p class="seg-text"><span class="n">#${s.parca_id}</span>${esc(s.parca_metni)}</p>
+        <span class="badge ${esc(s.karar)}">${esc(ETIKET[s.karar] || s.karar)}</span>
+      </div>
+      ${vaatler}
+      <div class="meta">${duygu ? `<span>${duygu}</span>` : ""}${guven ? `<span>${guven}</span>` : ""}
+        <span>LLM: ${s.llm_sure_sn.toFixed(2)} sn</span>${halu}</div>
+      <details><summary>Ham LLM cevabı</summary><pre>${esc(s.llm_ham_cevap)}</pre></details>
+    </article>`;
+  }).join("");
+  $("result").hidden = false;
+}
+
+async function analyze() {
+  const text = $("review").value.trim();
+  $("error").style.display = "none";
+  if (!text) { $("error").textContent = "Lütfen bir yorum girin."; $("error").style.display = "block"; return; }
+  $("run").disabled = true; $("actions").classList.add("loading");
+  const t0 = performance.now();
+  try {
+    const res = await fetch("/api/analyze", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hotel_id: $("hotel").value, review_text: text }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.hata?.mesaj || `HTTP ${res.status}`);
+    render(data);
+    $("hint").textContent = `Tamamlandı (${((performance.now() - t0) / 1000).toFixed(1)} sn, tarayıcıdan ölçülen).`;
+  } catch (e) {
+    $("error").textContent = e.message; $("error").style.display = "block";
+  } finally {
+    $("run").disabled = false; $("actions").classList.remove("loading"); loadHealth();
+  }
+}
+
+$("run").addEventListener("click", analyze);
+renderExamples(); loadHotels(); loadHealth();
+</script>
+</body>
+</html>
