@@ -39,7 +39,6 @@ class Settings:
     ollama_url: str = field(default_factory=lambda: _env("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"))
     ollama_model: str = field(default_factory=lambda: _env("OLLAMA_MODEL", "qwen2.5:7b-instruct"))
     ollama_timeout_s: float = field(default_factory=lambda: float(_env("OLLAMA_TIMEOUT", "60")))
-    ollama_keep_alive: str = field(default_factory=lambda: _env("OLLAMA_KEEP_ALIVE", "10m"))
 
     # BERTurk cihaz secimi: auto | cuda | cpu
     device: str = field(default_factory=lambda: _env("DEVICE", "auto").strip().lower())

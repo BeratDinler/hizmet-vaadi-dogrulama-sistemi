@@ -33,7 +33,7 @@ def servis_olustur(settings: Settings) -> PipelineService:
 
         kayitlar = kayitlari_oku()
         legacy.duygu_karar()  # duygu temizligi ve karar fonksiyonlari; ilk istegi yavaslatmasin
-        log.warning("DEMO MODU: Ollama ve BERTurk yerine kayitli ornek cevaplar kullaniliyor.")
+        log.warning("DEMO MODU: Ollama ve BERTurk yerine kayıtlı örnek cevaplar kullanılıyor.")
         return PipelineService(
             settings=settings,
             katalog=katalog,
@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
         app.state.service = servis_olustur(get_settings())
     saglik = app.state.service.ollama.saglik()
     if not saglik["ulasilabilir"]:
-        log.warning("Ollama su an ulasilamiyor; /api/analyze 503 donecek. (%s)", saglik["hata"])
+        log.warning("Ollama şu an ulaşılamıyor; /api/analyze 503 dönecek. (%s)", saglik["hata"])
     elif not saglik["model_mevcut"]:
         log.warning("Ollama'da '%s' modeli yok.", saglik["model"])
     yield
@@ -62,7 +62,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Hizmet Vaadi Doğrulama Sistemi API",
     version="1.0.0",
-    description="Yerel Qwen2.5-7B (Ollama) ile vaat eslestirme + fine-tune BERTurk ile duygu karari.",
+    description="Yerel Qwen2.5-7B (Ollama) ile vaat eşleştirme + fine-tune BERTurk ile duygu kararı.",
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -81,7 +81,7 @@ async def servis_hatasi(_: Request, exc: ServiceError):
 async def dogrulama_hatasi(_: Request, exc: RequestValidationError):
     ilk = exc.errors()[0] if exc.errors() else {}
     alan = ".".join(str(p) for p in ilk.get("loc", []) if p != "body")
-    return _hata(422, "GECERSIZ_ISTEK", f"{alan}: {ilk.get('msg', 'gecersiz deger')}")
+    return _hata(422, "GECERSIZ_ISTEK", f"{alan}: {ilk.get('msg', 'geçersiz değer')}")
 
 
 @app.exception_handler(Exception)
@@ -96,7 +96,7 @@ def _servis(request: Request) -> PipelineService:
 
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")

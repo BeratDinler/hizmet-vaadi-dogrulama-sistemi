@@ -120,7 +120,7 @@ class VaatKatalogu:
     def __init__(self, df: pd.DataFrame):
         eksik = [k for k in self.GEREKLI if k not in df.columns]
         if eksik:
-            raise ServiceError(f"Vaat katalogunda eksik kolonlar: {eksik}")
+            raise ServiceError(f"Vaat kataloğunda eksik sütunlar: {eksik}")
         df = df.fillna("").astype(str)
         for kolon in df.columns:
             df[kolon] = df[kolon].str.strip()
@@ -129,7 +129,7 @@ class VaatKatalogu:
     @classmethod
     def excelden(cls, yol) -> "VaatKatalogu":
         if not yol.exists():
-            raise ServiceError(f"Vaat katalogu bulunamadi: {yol}")
+            raise ServiceError(f"Vaat kataloğu bulunamadı: {yol}")
         return cls(pd.read_excel(yol, sheet_name="01_KATALOG_TEMIZ"))
 
     def oteller(self) -> list[dict[str, Any]]:
@@ -153,7 +153,7 @@ class VaatKatalogu:
         grup = self.df[self.df["hotel_code"].str.upper().eq(anahtar)]
         if grup.empty:
             gecerli = sorted(self.df["hotel_code"].unique().tolist())
-            raise HotelNotFound(f"'{hotel_id}' kodlu otel katalogda yok. Gecerli kodlar: {gecerli}")
+            raise HotelNotFound(f"'{hotel_id}' kodlu otel katalogda yok. Geçerli kodlar: {gecerli}")
         return grup
 
     def prompt_metni(self, otel_df: pd.DataFrame) -> str:
@@ -212,29 +212,29 @@ class OllamaClient:
             if hata.code == 404:
                 raise OllamaUnavailable(
                     f"Ollama'da '{self.settings.ollama_model}' modeli yok. "
-                    f"Kurmak icin: ollama pull {self.settings.ollama_model}"
+                    f"Kurmak için: ollama pull {self.settings.ollama_model}"
                 ) from hata
-            raise OllamaUnavailable(f"Ollama HTTP {hata.code} hatasi dondurdu.") from hata
+            raise OllamaUnavailable(f"Ollama HTTP {hata.code} hatası döndürdü.") from hata
         except urllib.error.URLError as hata:
             if isinstance(hata.reason, (socket.timeout, TimeoutError)):
                 raise OllamaTimeout(self._zaman_asimi_mesaji()) from hata
             raise OllamaUnavailable(
-                f"Ollama'ya baglanilamadi ({self.settings.ollama_url}). 'ollama serve' calisiyor mu? "
-                f"Kurulum yapmadan denemek icin uygulamayi OTEL_DEMO=1 ile baslatin. Ayrinti: {hata.reason}"
+                f"Ollama'ya bağlanılamadı ({self.settings.ollama_url}). 'ollama serve' çalışıyor mu? "
+                f"Kurulum yapmadan denemek için uygulamayı OTEL_DEMO=1 ile başlatın. Ayrıntı: {hata.reason}"
             ) from hata
         except (socket.timeout, TimeoutError) as hata:
             raise OllamaTimeout(self._zaman_asimi_mesaji()) from hata
         except (ConnectionError, OSError) as hata:
-            raise OllamaUnavailable(f"Ollama baglanti hatasi: {hata}") from hata
+            raise OllamaUnavailable(f"Ollama bağlantı hatası: {hata}") from hata
         except json.JSONDecodeError as hata:
-            raise ServiceError("Ollama gecersiz bir HTTP cevabi dondurdu.", status_code=502, kod="OLLAMA_GECERSIZ_CEVAP") from hata
+            raise ServiceError("Ollama geçersiz bir HTTP cevabı döndürdü.", status_code=502, kod="OLLAMA_GECERSIZ_CEVAP") from hata
         return ham, time.perf_counter() - basla
 
     def _zaman_asimi_mesaji(self) -> str:
         return (
-            f"Ollama {self.settings.ollama_timeout_s:.0f} sn icinde cevap vermedi. "
-            "Model ilk istekte VRAM'e yukleniyor olabilir; biraz sonra tekrar deneyin "
-            "veya OTEL_OLLAMA_TIMEOUT degerini artirin."
+            f"Ollama {self.settings.ollama_timeout_s:.0f} sn içinde cevap vermedi. "
+            "Model ilk istekte VRAM'e yükleniyor olabilir; biraz sonra tekrar deneyin "
+            "veya OTEL_OLLAMA_TIMEOUT değerini artırın."
         )
 
 
@@ -268,8 +268,8 @@ class DuyguModeli:
         model_dir = self.settings.model_dir
         if not model_dir.exists():
             self.hata = (
-                f"BERTurk model klasoru bulunamadi: {goreli_yol(model_dir)}. "
-                "Model agirliklari depoda bulunmuyor; scripts/00_bertturk_finetune.py ile egitin "
+                f"BERTurk model klasörü bulunamadı: {goreli_yol(model_dir)}. "
+                "Model ağırlıkları depoda bulunmuyor; scripts/00_bertturk_finetune.py ile eğitin "
                 "veya OTEL_BERTURK_MODEL_DIR ile yolunu verin."
             )
             log.warning(self.hata)
@@ -288,9 +288,9 @@ class DuyguModeli:
             self._cihaza_tasi(self._baslangic_cihazi())
             self.hazir = True
             self.hata = None
-            log.info("BERTurk yuklendi (cihaz=%s)", self.cihaz)
+            log.info("BERTurk yüklendi (cihaz=%s)", self.cihaz)
         except Exception as hata:  # model bozuk / paket eksik: servis yine ayaga kalksin
-            self.hata = f"BERTurk modeli yuklenemedi: {type(hata).__name__}: {hata}"
+            self.hata = f"BERTurk modeli yüklenemedi: {type(hata).__name__}: {hata}"
             self.hazir = False
             log.exception(self.hata)
 
@@ -312,13 +312,13 @@ class DuyguModeli:
             return "cpu"
         if not cuda_var:
             if istenen == "cuda":
-                self.cpu_gecis_nedeni = "OTEL_DEVICE=cuda istendi ama CUDA kullanilamiyor"
+                self.cpu_gecis_nedeni = "OTEL_DEVICE=cuda istendi ama CUDA kullanılamıyor"
             return "cpu"
         if istenen == "cuda":
             return "cuda"
         bos = self._bos_vram_mb()
         if bos is not None and bos < self.settings.min_free_vram_mb:
-            self.cpu_gecis_nedeni = f"Baslangicta bos VRAM {bos:.0f} MB < esik {self.settings.min_free_vram_mb} MB"
+            self.cpu_gecis_nedeni = f"Başlangıçta boş VRAM {bos:.0f} MB < eşik {self.settings.min_free_vram_mb} MB"
             return "cpu"
         return "cuda"
 
@@ -334,7 +334,7 @@ class DuyguModeli:
         self.cihaz = cihaz
 
     def _cpuya_gec(self, neden: str) -> None:
-        log.warning("BERTurk CPU'ya aliniyor: %s", neden)
+        log.warning("BERTurk CPU'ya alınıyor: %s", neden)
         self.cpu_gecis_nedeni = neden
         self._cihaza_tasi("cpu")
         if self._torch is not None and self._torch.cuda.is_available():
@@ -343,14 +343,14 @@ class DuyguModeli:
     # -- cikarim -----------------------------------------------------------------
     def tahmin(self, metinler: list[str]) -> list[tuple[str, float]]:
         if not self.hazir:
-            raise SentimentUnavailable(self.hata or "BERTurk modeli hazir degil.")
+            raise SentimentUnavailable(self.hata or "BERTurk modeli hazır değil.")
         if not metinler:
             return []
         with self._lock:
             if self.cihaz == "cuda":
                 bos = self._bos_vram_mb()
                 if bos is not None and bos < self.settings.min_free_vram_mb:
-                    self._cpuya_gec(f"Calisma aninda bos VRAM {bos:.0f} MB < esik {self.settings.min_free_vram_mb} MB")
+                    self._cpuya_gec(f"Çalışma anında boş VRAM {bos:.0f} MB < eşik {self.settings.min_free_vram_mb} MB")
             try:
                 return self._calistir(metinler)
             except Exception as hata:
@@ -416,17 +416,17 @@ class PipelineService:
         otel_adi = otel_df["otel_adi"].iloc[0]
 
         if self.settings.strict_sentiment and not self.duygu.hazir:
-            raise SentimentUnavailable(self.duygu.hata or "BERTurk modeli hazir degil.")
+            raise SentimentUnavailable(self.duygu.hata or "BERTurk modeli hazır değil.")
 
         # 1) parcalama (01)
         t = time.perf_counter()
         parcalar = legacy.parcalama_canli().yorumu_parcala(review_text)
         if len(parcalar) > self.settings.max_segments:
-            uyarilar.append(f"Yorum {len(parcalar)} parcaya bolundu; ilk {self.settings.max_segments} parca islendi.")
+            uyarilar.append(f"Yorum {len(parcalar)} parçaya bölündü; ilk {self.settings.max_segments} parça işlendi.")
             parcalar = parcalar[: self.settings.max_segments]
         sure_parcalama = time.perf_counter() - t
         if not parcalar:
-            uyarilar.append("Yorumdan analiz edilebilir bir parca cikmadi (cok kisa veya yalnizca noktalama).")
+            uyarilar.append("Yorumdan analiz edilebilir bir parça çıkmadı (çok kısa veya yalnızca noktalama).")
 
         # 2-3) LLM eslestirme (02) + soft dogrulama (03)
         katalog_metni = self.katalog.prompt_metni(otel_df)
@@ -458,7 +458,7 @@ class PipelineService:
             )
         gecersiz_json = sum(1 for s in segmentler if not s["json_gecerli"])
         if gecersiz_json:
-            uyarilar.append(f"{gecersiz_json} parcada LLM beklenen JSON semasini dondurmedi; eslesme bos sayildi.")
+            uyarilar.append(f"{gecersiz_json} parçada LLM beklenen JSON şemasını döndürmedi; eşleşme boş sayıldı.")
 
         # 4) BERTurk duygu + karar (04) - yalnizca eslesen parcalar (batch ile ayni)
         t = time.perf_counter()
@@ -472,7 +472,7 @@ class PipelineService:
                     s["duygu_guven"] = round(guven, 4)
                     s["karar"] = karar_uret(",".join(v["vaat_id"] for v in s["eslesen_vaatler"]), etiket)
             else:
-                uyarilar.append(f"Duygu analizi yapilmadi: {self.duygu.hata}")
+                uyarilar.append(f"Duygu analizi yapılmadı: {self.duygu.hata}")
                 for s in eslesen:
                     s["karar"] = "DUYGU_YOK"
         sure_duygu = time.perf_counter() - t
