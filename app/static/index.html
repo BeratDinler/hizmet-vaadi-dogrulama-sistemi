@@ -32,6 +32,10 @@
   .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
   .chip.ok { color: var(--ok); border-color: currentColor; }
   .chip.bad { color: var(--bad); border-color: currentColor; }
+  .chip.demo { color: var(--mid); background: var(--mid-bg); border-color: currentColor; font-weight: 700; letter-spacing: .03em; }
+  .demo-note { margin-top: 16px; font-size: 13px; color: var(--text); background: var(--mid-bg);
+               border: 1px solid var(--border); border-left: 4px solid var(--mid); border-radius: 8px; padding: 10px 14px; }
+  .demo-note b { color: var(--mid); }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-top: 18px; }
   label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
   select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
@@ -86,6 +90,11 @@
     <div class="status" id="status"><span class="chip">Durum kontrol ediliyor…</span></div>
   </header>
 
+  <div class="demo-note" id="demo-note" hidden>
+    <b>Demo modu:</b> Uygulama Ollama ve BERTurk modeli olmadan çalışıyor. Örnek yorumların LLM eşleştirmeleri ve duygu tahminleri
+    gerçek sistemden önceden kaydedildi; parçalama, katalog doğrulaması ve uyum kararları canlı hesaplanıyor.
+  </div>
+
   <section class="panel">
     <div class="row">
       <div>
@@ -116,11 +125,8 @@
 </div>
 
 <script>
-const ORNEKLER = [
-  { ad: "Karışık deneyim", metin: "Yemekler çok lezzetliydi ve açık büfe çeşitliydi. Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı. Animasyon ekibi akşam gösterileriyle harikaydı." },
-  { ad: "Olumsuz", metin: "Odamız temiz değildi ve klima çalışmıyordu. Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi. Barda içecek servisi çok yavaştı." },
-  { ad: "Aile / çocuk", metin: "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi. Plaj temizdi ve deniz pırıl pırıldı. Akşam restoranında rezervasyon bulmak zordu." }
-];
+let ORNEKLER = [];
+let DEMO = false;
 const ETIKET = { UYUMLU: "UYUMLU", UYUMSUZ: "UYUMSUZ", BELIRSIZ: "BELİRSİZ", ESLESME_YOK: "EŞLEŞME YOK", DUYGU_YOK: "DUYGU YOK" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -131,6 +137,13 @@ async function loadHealth() {
   try {
     const h = await (await fetch("/api/health")).json();
     const o = h.ollama, b = h.berturk;
+    DEMO = Boolean(h.demo_modu);
+    $("demo-note").hidden = !DEMO;
+    if (DEMO) {
+      $("status").innerHTML = chip("DEMO MODU", "demo");
+      $("hint").textContent = "Demo modunda örnek yorumlar kayıtlı model cevaplarıyla analiz edilir.";
+      return;
+    }
     $("status").innerHTML =
       chip(o.ulasilabilir && o.model_mevcut ? `LLM: ${o.model}` : "LLM: ulaşılamıyor", o.ulasilabilir && o.model_mevcut ? "ok" : "bad") +
       chip(b.yuklu ? `BERTurk: ${b.cihaz.toUpperCase()}` : "BERTurk: yüklü değil", b.yuklu ? "ok" : "bad");
@@ -145,7 +158,8 @@ async function loadHotels() {
   } catch { $("hotel").innerHTML = "<option>Oteller yüklenemedi</option>"; }
 }
 
-function renderExamples() {
+async function renderExamples() {
+  try { ORNEKLER = await (await fetch("/static/ornekler.json")).json(); } catch { ORNEKLER = []; }
   $("examples").innerHTML = ORNEKLER.map((o, i) => `<button type="button" data-i="${i}">Örnek: ${esc(o.ad)}</button>`).join("");
   $("examples").addEventListener("click", (e) => {
     const i = e.target.dataset.i; if (i !== undefined) $("review").value = ORNEKLER[i].metin;

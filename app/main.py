@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import legacy
 from .config import Settings, get_settings
 from .pipeline_service import DuyguModeli, OllamaClient, PipelineService, ServiceError, VaatKatalogu
 from .schemas import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HotelsResponse
@@ -27,6 +28,19 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 def servis_olustur(settings: Settings) -> PipelineService:
     """Katalogu ve BERTurk'u bir kez yukleyip servis nesnesini kurar."""
     katalog = VaatKatalogu.excelden(settings.catalog_path)
+    if settings.demo:
+        from .demo import DemoDuygu, DemoOllama, kayitlari_oku
+
+        kayitlar = kayitlari_oku()
+        legacy.duygu_karar()  # duygu temizligi ve karar fonksiyonlari; ilk istegi yavaslatmasin
+        log.warning("DEMO MODU: Ollama ve BERTurk yerine kayitli ornek cevaplar kullaniliyor.")
+        return PipelineService(
+            settings=settings,
+            katalog=katalog,
+            ollama=DemoOllama(kayitlar, katalog, settings.ollama_model),
+            duygu=DemoDuygu(kayitlar),
+            demo_modu=True,
+        )
     duygu = DuyguModeli(settings)
     duygu.yukle()
     return PipelineService(settings=settings, katalog=katalog, ollama=OllamaClient(settings), duygu=duygu)
@@ -94,6 +108,7 @@ def health(request: Request):
     return {
         "durum": "ok" if tam else "kisitli",
         "servis": "calisiyor",
+        "demo_modu": servis.demo_modu,
         "ollama": ollama,
         "berturk": berturk,
         "katalog": {"otel_sayisi": len(servis.katalog.oteller()), "vaat_sayisi": int(len(servis.katalog.df))},

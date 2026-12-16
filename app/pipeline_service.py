@@ -219,7 +219,8 @@ class OllamaClient:
             if isinstance(hata.reason, (socket.timeout, TimeoutError)):
                 raise OllamaTimeout(self._zaman_asimi_mesaji()) from hata
             raise OllamaUnavailable(
-                f"Ollama'ya baglanilamadi ({self.settings.ollama_url}). 'ollama serve' calisiyor mu? Ayrinti: {hata.reason}"
+                f"Ollama'ya baglanilamadi ({self.settings.ollama_url}). 'ollama serve' calisiyor mu? "
+                f"Kurulum yapmadan denemek icin uygulamayi OTEL_DEMO=1 ile baslatin. Ayrinti: {hata.reason}"
             ) from hata
         except (socket.timeout, TimeoutError) as hata:
             raise OllamaTimeout(self._zaman_asimi_mesaji()) from hata
@@ -405,6 +406,7 @@ class PipelineService:
     katalog: VaatKatalogu
     ollama: OllamaClient
     duygu: DuyguModeli
+    demo_modu: bool = False
 
     def analiz_et(self, hotel_id: str, review_text: str) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -489,8 +491,11 @@ class PipelineService:
             "karar_ozeti": ozet,
             "segmentler": segmentler,
             "modeller": {
-                "llm": self.settings.ollama_model,
-                "duygu": str(self.settings.model_dir.name) if self.duygu.hazir else None,
+                "llm": f"{self.settings.ollama_model} (kayıtlı cevap)" if self.demo_modu else self.settings.ollama_model,
+                "duygu": (
+                    "BERTurk (kayıtlı cevap)" if self.demo_modu
+                    else str(self.settings.model_dir.name) if self.duygu.hazir else None
+                ),
                 "duygu_cihazi": self.duygu.cihaz,
             },
             "sure_sn": {
@@ -500,4 +505,5 @@ class PipelineService:
                 "toplam": round(time.perf_counter() - t0, 3),
             },
             "uyarilar": uyarilar,
+            "demo_modu": self.demo_modu,
         }

@@ -69,6 +69,7 @@ class AnalyzeResponse(BaseModel):
     modeller: ModelBilgisi
     sure_sn: Sureler
     uyarilar: list[str]
+    demo_modu: bool = False
 
 
 class Hotel(BaseModel):

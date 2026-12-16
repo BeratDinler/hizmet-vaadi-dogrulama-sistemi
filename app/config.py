@@ -55,6 +55,9 @@ class Settings:
     # True ise BERTurk modeli yokken /api/analyze 503 doner; False ise duygu alanlari bos gelir.
     strict_sentiment: bool = field(default_factory=lambda: _env_bool("STRICT_SENTIMENT", False))
 
+    # True ise Ollama ve BERTurk yerine kayitli ornek cevaplar kullanilir (app/demo.py).
+    demo: bool = field(default_factory=lambda: _env_bool("DEMO", False))
+
 
 def get_settings() -> Settings:
     return Settings()

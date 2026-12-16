@@ -1,0 +1,102 @@
+{
+  "olusturma": {
+    "tarih": "2026-12-16",
+    "llm": "qwen2.5:7b-instruct",
+    "duygu_modeli": "final_model"
+  },
+  "llm": {
+    "CLB": {
+      "Yemekler çok lezzetliydi ve açık büfe çeşitliydi.": "{\"eslesen_vaat_kodlari\":[\"CLB_A14\",\"CLB_GEN_YEMEK\"]}",
+      "Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_HAVUZ\"]}",
+      "Animasyon ekibi akşam gösterileriyle harikaydı.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_EGLENCE\"]}",
+      "Odamız temiz değildi ve klima çalışmıyordu.": "{\"eslesen_vaat_kodlari\":[]}",
+      "Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_SPA\"]}",
+      "Barda içecek servisi çok yavaştı.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_BAR\"]}",
+      "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_COCUK\"]}",
+      "Plaj temizdi ve deniz pırıl pırıldı.": "{\"eslesen_vaat_kodlari\":[\"CLB_GEN_PLAJ\",\"CLB_GEN_EGLENCE\"]}",
+      "Akşam restoranında rezervasyon bulmak zordu.": "{\"eslesen_vaat_kodlari\":[\"CLB_A14\",\"CLB_A15\"]}"
+    },
+    "LUJ": {
+      "Yemekler çok lezzetliydi ve açık büfe çeşitliydi.": "{\"eslesen_vaat_kodlari\":[\"LUJ_A19\"]}",
+      "Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı.": "{\"eslesen_vaat_kodlari\":[\"LUJ_GEN_HAVUZ\"]}",
+      "Animasyon ekibi akşam gösterileriyle harikaydı.": "{\"eslesen_vaat_kodlari\":[]}",
+      "Odamız temiz değildi ve klima çalışmıyordu.": "{\"eslesen_vaat_kodlari\":[\"LUJ_GEN_ODA\"]}",
+      "Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi.": "{\"eslesen_vaat_kodlari\":[\"LUJ_GEN_SPA\"]}",
+      "Barda içecek servisi çok yavaştı.": "{\"eslesen_vaat_kodlari\":[\"LUJ_A16\"]}",
+      "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi.": "{\"eslesen_vaat_kodlari\":[\"LUJ_GEN_COCUK\"]}",
+      "Plaj temizdi ve deniz pırıl pırıldı.": "{\"eslesen_vaat_kodlari\":[\"LUJ_GEN_PLAJ\"]}",
+      "Akşam restoranında rezervasyon bulmak zordu.": "{\"eslesen_vaat_kodlari\":[\"LUJ_A19\"]}"
+    },
+    "RIX": {
+      "Yemekler çok lezzetliydi ve açık büfe çeşitliydi.": "{\"eslesen_vaat_kodlari\":[\"RIX_A09\",\"RIX_GEN_YEMEK\"]}",
+      "Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_HAVUZ\"]}",
+      "Animasyon ekibi akşam gösterileriyle harikaydı.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_EGLENCE\"]}",
+      "Odamız temiz değildi ve klima çalışmıyordu.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_ODA\"]}",
+      "Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_SPA\"]}",
+      "Barda içecek servisi çok yavaştı.": "{\"eslesen_vaat_kodlari\":[\"RIX_A13\"]}",
+      "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_COCUK\"]}",
+      "Plaj temizdi ve deniz pırıl pırıldı.": "{\"eslesen_vaat_kodlari\":[\"RIX_GEN_PLAJ\"]}",
+      "Akşam restoranında rezervasyon bulmak zordu.": "{\"eslesen_vaat_kodlari\":[\"RIX_A10\"]}"
+    },
+    "SLF": {
+      "Yemekler çok lezzetliydi ve açık büfe çeşitliydi.": "{\"eslesen_vaat_kodlari\":[\"SLF_A03\"]}",
+      "Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı.": "{\"eslesen_vaat_kodlari\":[\"SLF_GEN_HAVUZ\"]}",
+      "Animasyon ekibi akşam gösterileriyle harikaydı.": "{\"eslesen_vaat_kodlari\":[\"SLF_GEN_EGLENCE\"]}",
+      "Odamız temiz değildi ve klima çalışmıyordu.": "{\"eslesen_vaat_kodlari\":[]}",
+      "Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi.": "{\"eslesen_vaat_kodlari\":[\"SLF_A13\"]}",
+      "Barda içecek servisi çok yavaştı.": "{\"eslesen_vaat_kodlari\":[\"SLF_A04\",\"SLF_A05\"]}",
+      "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi.": "{\"eslesen_vaat_kodlari\":[\"SLF_A08\",\"SLF_GEN_COCUK\"]}",
+      "Plaj temizdi ve deniz pırıl pırıldı.": "{\"eslesen_vaat_kodlari\":[\"SLF_GEN_PLAJ\"]}",
+      "Akşam restoranında rezervasyon bulmak zordu.": "{\"eslesen_vaat_kodlari\":[\"SLF_A03\"]}"
+    },
+    "SQ": {
+      "Yemekler çok lezzetliydi ve açık büfe çeşitliydi.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_YEMEK\",\"A08\"]}",
+      "Ama havuz çok kalabalıktı, şezlong bulmak imkansızdı.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_HAVUZ\"]}",
+      "Animasyon ekibi akşam gösterileriyle harikaydı.": "{\"eslesen_vaat_kodlari\":[]}",
+      "Odamız temiz değildi ve klima çalışmıyordu.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_ODA\"]}",
+      "Spa randevusu için iki gün bekledik, masaj da beklediğimiz gibi değildi.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_SPA\"]}",
+      "Barda içecek servisi çok yavaştı.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_BAR\"]}",
+      "Çocuk kulübü sayesinde çocuklarımız çok eğlendi, eğitmenler ilgiliydi.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_COCUK\"]}",
+      "Plaj temizdi ve deniz pırıl pırıldı.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_KONUM\"]}",
+      "Akşam restoranında rezervasyon bulmak zordu.": "{\"eslesen_vaat_kodlari\":[\"SQ_GEN_YEMEK\"]}"
+    }
+  },
+  "duygu": {
+    "yemekler çok lezzetliydi açık büfe çeşitliydi": {
+      "duygu": "Pozitif",
+      "guven": 0.9844
+    },
+    "havuz çok kalabalıktı şezlong bulmak imkansızdı": {
+      "duygu": "Negatif",
+      "guven": 0.9588
+    },
+    "animasyon ekibi akşam gösterileriyle harikaydı": {
+      "duygu": "Pozitif",
+      "guven": 0.9937
+    },
+    "spa randevusu için iki gün bekledik masaj beklediğimiz değildi": {
+      "duygu": "Negatif",
+      "guven": 0.9625
+    },
+    "barda içecek servisi çok yavaştı": {
+      "duygu": "Negatif",
+      "guven": 0.9571
+    },
+    "çocuk kulübü sayesinde çocuklarımız çok eğlendi eğitmenler ilgiliydi": {
+      "duygu": "Pozitif",
+      "guven": 0.9914
+    },
+    "plaj temizdi deniz pırıl pırıldı": {
+      "duygu": "Pozitif",
+      "guven": 0.9906
+    },
+    "akşam restoranında rezervasyon bulmak zordu": {
+      "duygu": "Negatif",
+      "guven": 0.987
+    },
+    "odamız temiz değildi klima çalışmıyordu": {
+      "duygu": "Negatif",
+      "guven": 0.9824
+    }
+  }
+}
